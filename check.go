@@ -269,6 +269,10 @@ func FormatFailureLine(prefix, value string) string {
 	}
 }
 
+func (c *Check) FormatFailureLine(prefix, value string) string {
+	return FormatFailureLine(prefix, value)
+}
+
 func (c *Check) printFailureLine(line string) {
 	// The "testing" package indents each testing.T.Errorf line with 4 spaces,
 	// so we continue with the same indentation.
@@ -290,6 +294,10 @@ func FormatMessageAndArgs(msgAndArgs ...any) string {
 	}
 
 	return msg
+}
+
+func (c *Check) FormatMessageAndArgs(msgAndArgs ...any) string {
+	return FormatMessageAndArgs(msgAndArgs...)
 }
 
 func prettyPrint(value any) string {
