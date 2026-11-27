@@ -138,7 +138,7 @@ func (c *Check) NotNil(value any, userMsg ...any) bool {
 func (c *Check) Equal(value1, value2 any, userMsg ...any) bool {
 	c.T.Helper()
 
-	if !gcmp.Equal(value1, value2) {
+	if !gcmp.Equal(value1, value2, IntegerEqualityFilter) {
 		c.ReportFailure("values are not equal",
 			FormatMessageAndArgs(userMsg...),
 			[]string{
@@ -155,7 +155,7 @@ func (c *Check) Equal(value1, value2 any, userMsg ...any) bool {
 func (c *Check) NotEqual(value1, value2 any, userMsg ...any) bool {
 	c.T.Helper()
 
-	if gcmp.Equal(value1, value2) {
+	if gcmp.Equal(value1, value2, IntegerEqualityFilter) {
 		c.ReportFailure("values are equal", FormatMessageAndArgs(userMsg...),
 			[]string{
 				FormatFailureLine("values:", prettyPrint(value1)),
