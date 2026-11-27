@@ -26,7 +26,8 @@ func (c *Check) True(value bool, userMsg ...any) bool {
 	c.T.Helper()
 
 	if !value {
-		c.Fail("value is not true", FormatMessageAndArgs(userMsg...), nil)
+		c.ReportFailure("value is not true",
+			FormatMessageAndArgs(userMsg...), nil)
 		return false
 	}
 
@@ -37,7 +38,8 @@ func (c *Check) False(value bool, userMsg ...any) bool {
 	c.T.Helper()
 
 	if value {
-		c.Fail("value is not false", FormatMessageAndArgs(userMsg...), nil)
+		c.ReportFailure("value is not false",
+			FormatMessageAndArgs(userMsg...), nil)
 		return false
 	}
 
@@ -48,7 +50,8 @@ func (c *Check) Error(value error, userMsg ...any) bool {
 	c.T.Helper()
 
 	if value == nil {
-		c.Fail("value is not an error", FormatMessageAndArgs(userMsg...), nil)
+		c.ReportFailure("value is not an error",
+			FormatMessageAndArgs(userMsg...), nil)
 		return false
 	}
 
@@ -60,7 +63,7 @@ func (c *Check) ErrorIs(value, expectedErr error, userMsg ...any) bool {
 
 	if c.Error(value, userMsg...) {
 		if !errors.Is(value, expectedErr) {
-			c.Fail(fmt.Sprintf("value is not %q", expectedErr.Error()),
+			c.ReportFailure(fmt.Sprintf("value is not %q", expectedErr.Error()),
 				FormatMessageAndArgs(userMsg...),
 				[]string{
 					FormatFailureLine("value:   ", prettyPrint(value)),
@@ -79,7 +82,7 @@ func (c *Check) ErrorAs(value error, expectedErr any, userMsg ...any) bool {
 
 	if c.Error(value, userMsg...) {
 		if !errors.As(value, expectedErr) {
-			c.Fail(fmt.Sprintf("value is not of type %T", expectedErr),
+			c.ReportFailure(fmt.Sprintf("value is not of type %T", expectedErr),
 				FormatMessageAndArgs(userMsg...),
 				[]string{
 					FormatFailureLine("value:", prettyPrint(value)),
@@ -96,7 +99,7 @@ func (c *Check) NotError(value error, userMsg ...any) bool {
 	c.T.Helper()
 
 	if value != nil {
-		c.Fail("value is an error", FormatMessageAndArgs(userMsg...),
+		c.ReportFailure("value is an error", FormatMessageAndArgs(userMsg...),
 			[]string{
 				FormatFailureLine("value:", prettyPrint(value)),
 				FormatFailureLine("error:", value.Error()),
@@ -111,7 +114,7 @@ func (c *Check) Nil(value any, userMsg ...any) bool {
 	c.T.Helper()
 
 	if !isNil(value) {
-		c.Fail("value is not nil", FormatMessageAndArgs(userMsg...),
+		c.ReportFailure("value is not nil", FormatMessageAndArgs(userMsg...),
 			[]string{
 				FormatFailureLine("value:", prettyPrint(value)),
 			})
@@ -125,7 +128,7 @@ func (c *Check) NotNil(value any, userMsg ...any) bool {
 	c.T.Helper()
 
 	if isNil(value) {
-		c.Fail("value is nil", FormatMessageAndArgs(userMsg...), nil)
+		c.ReportFailure("value is nil", FormatMessageAndArgs(userMsg...), nil)
 		return false
 	}
 
@@ -136,7 +139,8 @@ func (c *Check) Equal(value1, value2 any, userMsg ...any) bool {
 	c.T.Helper()
 
 	if !gcmp.Equal(value1, value2) {
-		c.Fail("values are not equal", FormatMessageAndArgs(userMsg...),
+		c.ReportFailure("values are not equal",
+			FormatMessageAndArgs(userMsg...),
 			[]string{
 				FormatFailureLine("value:   ", prettyPrint(value1)),
 				FormatFailureLine("expected:", prettyPrint(value2)),
@@ -152,7 +156,7 @@ func (c *Check) NotEqual(value1, value2 any, userMsg ...any) bool {
 	c.T.Helper()
 
 	if gcmp.Equal(value1, value2) {
-		c.Fail("values are equal", FormatMessageAndArgs(userMsg...),
+		c.ReportFailure("values are equal", FormatMessageAndArgs(userMsg...),
 			[]string{
 				FormatFailureLine("values:", prettyPrint(value1)),
 			})
@@ -167,7 +171,7 @@ func (c *Check) Lesser[T cmp.Ordered](value1, value2 T, userMsg ...any) bool {
 	c.T.Helper()
 
 	if cmp.Compare(value1, value2) >= 0 {
-		c.Fail("value 1 is not lesser than value 2",
+		c.ReportFailure("value 1 is not lesser than value 2",
 			FormatMessageAndArgs(userMsg...),
 			[]string{
 				FormatFailureLine("value 1:", prettyPrint(value1)),
@@ -186,7 +190,7 @@ func (c *Check) LesserOrEqual[T cmp.Ordered](
 	c.T.Helper()
 
 	if cmp.Compare(value1, value2) > 0 {
-		c.Fail("value 1 is not lesser or equal to value 2",
+		c.ReportFailure("value 1 is not lesser or equal to value 2",
 			FormatMessageAndArgs(userMsg...),
 			[]string{
 				FormatFailureLine("value 1:", prettyPrint(value1)),
@@ -203,7 +207,7 @@ func (c *Check) Greater[T cmp.Ordered](value1, value2 T, userMsg ...any) bool {
 	c.T.Helper()
 
 	if cmp.Compare(value1, value2) <= 0 {
-		c.Fail("value 1 is not greater than value 2",
+		c.ReportFailure("value 1 is not greater than value 2",
 			FormatMessageAndArgs(userMsg...),
 			[]string{
 				FormatFailureLine("value 1:", prettyPrint(value1)),
@@ -222,7 +226,7 @@ func (c *Check) GreaterOrEqual[T cmp.Ordered](
 	c.T.Helper()
 
 	if cmp.Compare(value1, value2) < 0 {
-		c.Fail("value 1 is not greater or equal to value 2",
+		c.ReportFailure("value 1 is not greater or equal to value 2",
 			FormatMessageAndArgs(userMsg...),
 			[]string{
 				FormatFailureLine("value 1:", prettyPrint(value1)),
@@ -235,7 +239,13 @@ func (c *Check) GreaterOrEqual[T cmp.Ordered](
 	return true
 }
 
-func (c *Check) Fail(failureMsg, userMsg string, extraMsgs []string) {
+func (c *Check) Fail(format string, args ...any) {
+	c.T.Helper()
+
+	c.ReportFailure(fmt.Sprintf(format, args...), "", nil)
+}
+
+func (c *Check) ReportFailure(failureMsg, userMsg string, extraMsgs []string) {
 	c.T.Helper()
 
 	output := c.T.Output()
