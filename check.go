@@ -252,6 +252,11 @@ func (c *Check) ReportFailure(failureMsg, userMsg string, extraMsgs []string) {
 
 	c.T.Error(failureMsg)
 
+	if stack := CurrentStacktrace(); len(stack) > 1 {
+		c.printFailureLine(FormatFailureLine("stacktrace:",
+			FormatStacktrace(stack)))
+	}
+
 	if userMsg != "" {
 		c.printFailureLine(userMsg)
 	}
